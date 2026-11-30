@@ -19,12 +19,19 @@ COORDINATE_GROUPS = {
 
 @dataclass(frozen=True)
 class FeatureTables:
-    samples: pd.DataFrame
+    pzr_features: pd.DataFrame
     generators: pd.DataFrame
     coordinates: pd.DataFrame
 
 
 def get_features_from_geometry(path: Path, atol: float = 1e-12) -> FeatureTables:
+    """
+    Get "FeatureTables", which contains DataFrames for different futures, to simplify grouping.
+    :param path: Path to load the zonotope geometry
+    :param atol: Minimum absolute tolerance
+    :return: FeatureTables: old PZR 15 features, new features generated from the zonotope's generators and coordinates, all as DataFrames.
+    They all contain sample_ids as keys.
+    """
     geo_data, sample, manifest = load_geometry(path)
     generator_tables = {}
     coordinate_tables = {}
@@ -38,3 +45,12 @@ def get_features_from_geometry(path: Path, atol: float = 1e-12) -> FeatureTables
     return FeatureTables(pzr_features,
                          pd.concat(generator_tables, names=["sample_id", "generator"]),
                          pd.concat(coordinate_tables, names=["sample_id", "coordinate"]))
+
+
+def split_features_into_groups(table: pd.DataFrame, groups: dict[str, tuple[str,...]]) -> dict[str, pd.DataFrame]:
+    return {group_name : table[feature_name] for group_name, feature_name in groups.items()}
+
+
+def select_groups(table: pd.DataFrame, groups: dict[str, tuple[str, ...]], keep: tuple[str, ...]) -> pd.DataFrame:
+    columns = [name for group in keep for name in groups[group]]
+    return table[columns]
