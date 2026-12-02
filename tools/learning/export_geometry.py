@@ -92,3 +92,15 @@ def _check_feature_alignment(dataset: GeometrySampleDataset, task: Task, complet
         bad = np.flatnonzero((replayed != expected).any(axis=1))
         raise ValueError(f"replayed features differ from teacher for {len(bad)} samples, "
                          f"e.g. {dataset.samples[bad[0]].sample_id}")
+
+
+if __name__ == "__main__":
+    import argparse
+    REPO = Path(__file__).resolve().parents[2]
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path, default=REPO / "workspace" / "geometry" / "starter")
+    parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument("--events", type=int, default=None)
+    args = parser.parse_args()
+    export_geometry(args.output, limit=args.limit, events=args.events)
+    print(f"saved to {args.output}")
